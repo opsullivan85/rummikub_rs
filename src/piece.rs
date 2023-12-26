@@ -1,5 +1,4 @@
-#[allow(dead_code)]
-#[derive(PartialEq, Eq, Hash, PartialOrd, Ord, Debug)]
+#[derive(PartialEq, Eq, Hash, PartialOrd, Ord, Debug, Clone)]
 pub enum Color {
     Blue,
     Red,
@@ -19,7 +18,7 @@ impl std::fmt::Display for Color {
     }
 }
 
-#[derive(PartialEq, Eq, Hash, Debug)]
+#[derive(PartialEq, Eq, Hash, Debug, Clone)]
 pub struct Piece {
     pub color: Color,
     pub number: u8,
