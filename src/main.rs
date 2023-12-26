@@ -7,5 +7,5 @@ fn main() {
     println!("{}", p);
     println!("Hello, world!");
     let mut s = set::Set::new(None);
-    s.add_piece(p);
+    s.add_piece(&p);
 }

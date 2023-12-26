@@ -1,10 +1,7 @@
+use crate::piece::Piece;
 use std::collections::HashMap;
 
-// set: group, run
-// use vec::with_capacity
-use crate::piece::Color;
-use crate::piece::Piece;
-
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Set {
     pieces: std::vec::Vec<Piece>,
 }
@@ -18,9 +15,15 @@ impl Set {
         Self { pieces: p }
     }
 
-    pub fn add_piece(&mut self, piece: Piece) {
-        let pos = self.pieces.binary_search(&piece).unwrap_or_else(|e| e);
-        self.pieces.insert(pos, piece);
+    pub fn add_piece(&mut self, piece: &Piece) {
+        let pos = self.pieces.binary_search(piece).unwrap_or_else(|e| e);
+        self.pieces.insert(pos, piece.clone());
+    }
+
+    pub fn can_add_piece(&self, piece: &Piece) -> bool {
+        let mut new_set: Set = self.clone();
+        new_set.add_piece(piece);
+        return new_set.is_valid();
     }
 
     pub fn is_valid(&self) -> bool {
@@ -74,9 +77,10 @@ impl Set {
 mod tests {
 
     use super::*;
+    use crate::piece::Color;
 
     #[test]
-    fn set_new() {
+    fn new() {
         let mut p: Vec<Piece> = Vec::new();
         p.push(Piece::new(Color::Black, 1).unwrap());
         p.push(Piece::new(Color::Black, 3).unwrap());
@@ -89,11 +93,11 @@ mod tests {
     }
 
     #[test]
-    fn set_add_piece() {
+    fn add_piece() {
         let mut s = Set::new(None);
-        s.add_piece(Piece::new(Color::Black, 1).unwrap());
-        s.add_piece(Piece::new(Color::Black, 3).unwrap());
-        s.add_piece(Piece::new(Color::Black, 2).unwrap());
+        s.add_piece(&Piece::new(Color::Black, 1).unwrap());
+        s.add_piece(&Piece::new(Color::Black, 3).unwrap());
+        s.add_piece(&Piece::new(Color::Black, 2).unwrap());
         assert_eq!(s.pieces.len(), 3);
         assert_eq!(s.pieces[0], Piece::new(Color::Black, 1).unwrap());
         assert_eq!(s.pieces[1], Piece::new(Color::Black, 2).unwrap());
@@ -206,5 +210,57 @@ mod tests {
         p.push(Piece::new(Color::Red, 5).unwrap());
         let s = Set::new(Some(p));
         assert_eq!(s.is_valid(), false);
+    }
+
+    #[test]
+    fn can_add_piece() {
+        // good run
+        let mut s = Set::new(None);
+        s.add_piece(&Piece::new(Color::Black, 1).unwrap());
+        s.add_piece(&Piece::new(Color::Black, 2).unwrap());
+        s.add_piece(&Piece::new(Color::Black, 3).unwrap());
+        assert_eq!(s.can_add_piece(&Piece::new(Color::Black, 4).unwrap()), true);
+
+        // good group
+        let mut s = Set::new(None);
+        s.add_piece(&Piece::new(Color::Black, 1).unwrap());
+        s.add_piece(&Piece::new(Color::Red, 1).unwrap());
+        s.add_piece(&Piece::new(Color::Blue, 1).unwrap());
+        assert_eq!(
+            s.can_add_piece(&Piece::new(Color::Yellow, 1).unwrap()),
+            true
+        );
+
+        // good run, short
+        let mut s = Set::new(None);
+        s.add_piece(&Piece::new(Color::Black, 1).unwrap());
+        s.add_piece(&Piece::new(Color::Black, 2).unwrap());
+        assert_eq!(s.can_add_piece(&Piece::new(Color::Black, 3).unwrap()), true);
+
+        // good group, short
+        let mut s = Set::new(None);
+        s.add_piece(&Piece::new(Color::Black, 1).unwrap());
+        s.add_piece(&Piece::new(Color::Red, 1).unwrap());
+        assert_eq!(
+            s.can_add_piece(&Piece::new(Color::Yellow, 1).unwrap()),
+            true
+        );
+
+        // empty
+        let s = Set::new(None);
+        assert_eq!(
+            s.can_add_piece(&Piece::new(Color::Yellow, 1).unwrap()),
+            false
+        );
+
+        // bad
+        let mut s = Set::new(None);
+        s.add_piece(&Piece::new(Color::Black, 1).unwrap());
+        s.add_piece(&Piece::new(Color::Blue, 3).unwrap());
+        s.add_piece(&Piece::new(Color::Red, 5).unwrap());
+        assert_eq!(
+            s.can_add_piece(&Piece::new(Color::Yellow, 1).unwrap()),
+            false
+        );
     }
 }
