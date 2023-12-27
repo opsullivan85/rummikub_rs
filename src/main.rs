@@ -1,11 +1,12 @@
-mod piece;
-mod set;
+mod board;
+mod play;
+mod tile;
 
 fn main() {
-    let p: piece::Piece = piece::Piece::new(piece::Color::Red, 13).unwrap();
-    let _p2: piece::Piece = piece::Piece::new(piece::Color::Red, 12).unwrap();
+    let p: tile::Tile = tile::Tile::new(tile::Color::Red, 13).unwrap();
+    let _p2: tile::Tile = tile::Tile::new(tile::Color::Red, 12).unwrap();
     println!("{}", p);
     println!("Hello, world!");
-    let mut s = set::Set::new(None);
+    let mut s = play::Play::new(None);
     s.add_piece(&p);
 }

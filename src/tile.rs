@@ -19,12 +19,12 @@ impl std::fmt::Display for Color {
 }
 
 #[derive(PartialEq, Eq, Hash, Debug, Clone)]
-pub struct Piece {
+pub struct Tile {
     pub color: Color,
     pub number: u8,
 }
 
-impl Piece {
+impl Tile {
     pub fn new(color: Color, number: u8) -> Result<Self, &'static str> {
         if number >= 1 && number <= 13 {
             Ok(Self { color, number })
@@ -34,19 +34,19 @@ impl Piece {
     }
 }
 
-impl std::fmt::Display for Piece {
+impl std::fmt::Display for Tile {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "{}{}", self.color, self.number)
     }
 }
 
-impl PartialOrd for Piece {
+impl PartialOrd for Tile {
     fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
         Some(self.cmp(other))
     }
 }
 
-impl Ord for Piece {
+impl Ord for Tile {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         self.color
             .cmp(&other.color)
@@ -70,18 +70,18 @@ mod tests {
     fn piece_new() {
         // invalid pieces
         assert_eq!(
-            Piece::new(Color::Black, 0).unwrap_err(),
+            Tile::new(Color::Black, 0).unwrap_err(),
             "Invalid Piece Number"
         );
         assert_eq!(
-            Piece::new(Color::Black, 14).unwrap_err(),
+            Tile::new(Color::Black, 14).unwrap_err(),
             "Invalid Piece Number"
         );
 
         // valid piece
         assert_eq!(
-            Piece::new(Color::Black, 10).unwrap(),
-            Piece {
+            Tile::new(Color::Black, 10).unwrap(),
+            Tile {
                 color: Color::Black,
                 number: 10
             }
@@ -91,7 +91,7 @@ mod tests {
     #[test]
     fn piece_display() {
         assert_eq!(
-            format!("{}", Piece::new(Color::Black, 10).unwrap()),
+            format!("{}", Tile::new(Color::Black, 10).unwrap()),
             "Black10"
         );
     }
@@ -99,10 +99,10 @@ mod tests {
     #[test]
     fn piece_cmp() {
         assert_eq!(
-            Piece::new(Color::Black, 10).unwrap(),
-            Piece::new(Color::Black, 10).unwrap()
+            Tile::new(Color::Black, 10).unwrap(),
+            Tile::new(Color::Black, 10).unwrap()
         );
-        assert!(Piece::new(Color::Black, 10).unwrap() < Piece::new(Color::Black, 11).unwrap());
-        assert!(Piece::new(Color::Blue, 10).unwrap() < Piece::new(Color::Black, 10).unwrap());
+        assert!(Tile::new(Color::Black, 10).unwrap() < Tile::new(Color::Black, 11).unwrap());
+        assert!(Tile::new(Color::Blue, 10).unwrap() < Tile::new(Color::Black, 10).unwrap());
     }
 }
