@@ -4,7 +4,6 @@ use crate::tile::Tile;
 #[derive(Clone, Debug, PartialEq, Eq, Default)]
 pub struct Board {
     pub plays: Vec<Play>,
-    pub num_partial_plays: u32,
 }
 
 impl Board {
@@ -16,9 +15,6 @@ impl Board {
 
     pub fn add_play(&mut self, play: &Play) {
         self.plays.push(play.clone());
-        if !play.is_valid(None) {
-            self.num_partial_plays += 1;
-        }
     }
 
     pub fn is_valid(&self) -> bool {
@@ -48,6 +44,13 @@ impl Board {
         }
         neighbors
     }
+
+    pub fn get_num_partial_plays(&self) -> usize {
+        self.plays
+            .iter()
+            .filter(|play| !play.is_valid(None))
+            .count()
+    }
 }
 
 #[cfg(test)]
@@ -71,7 +74,7 @@ mod tests {
         b.add_play(&p);
         assert_eq!(b.plays.len(), 1);
         assert_eq!(b.plays[0], p);
-        assert_eq!(b.num_partial_plays, 0);
+        assert_eq!(b.get_num_partial_plays(), 0);
 
         let mut p2 = Play::new(None);
         p2.add_tile(&Tile::new(tile::Color::Black, 1).unwrap());
@@ -79,7 +82,7 @@ mod tests {
         b.add_play(&p2);
         assert_eq!(b.plays.len(), 2);
         assert_eq!(b.plays[1], p2);
-        assert_eq!(b.num_partial_plays, 1);
+        assert_eq!(b.get_num_partial_plays(), 1);
     }
 
     #[test]
