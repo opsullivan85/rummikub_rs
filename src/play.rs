@@ -23,17 +23,16 @@ impl Play {
     pub fn can_add_tile(&self, tile: &Tile) -> bool {
         let mut new_set: Play = self.clone();
         new_set.add_tile(tile);
-        return new_set.is_valid(None);
+        return new_set.is_valid(Some(true));
     }
 
     pub fn is_valid(&self, allow_partial: Option<bool>) -> bool {
-        return self.is_valid_run(allow_partial) || self.is_valid_group(allow_partial);
+        let partials_allowed = allow_partial.unwrap_or(false);
+        return self.is_valid_run(partials_allowed) || self.is_valid_group(partials_allowed);
     }
 
-    pub fn is_valid_run(&self, allow_partial: Option<bool>) -> bool {
-        if allow_partial.unwrap_or(false)
-            || self.tiles.len() < MIN_COLLECTION_SIZE.try_into().unwrap()
-        {
+    fn is_valid_run(&self, allow_partial: bool) -> bool {
+        if !allow_partial && self.tiles.len() < MIN_COLLECTION_SIZE.try_into().unwrap() {
             return false;
         }
 
@@ -52,10 +51,8 @@ impl Play {
         return consecutive;
     }
 
-    pub fn is_valid_group(&self, allow_partial: Option<bool>) -> bool {
-        if allow_partial.unwrap_or(false)
-            || self.tiles.len() < MIN_COLLECTION_SIZE.try_into().unwrap()
-        {
+    fn is_valid_group(&self, allow_partial: bool) -> bool {
+        if !allow_partial && self.tiles.len() < MIN_COLLECTION_SIZE.try_into().unwrap() {
             return false;
         }
 
@@ -116,7 +113,7 @@ mod tests {
         p.push(Tile::new(Color::Black, 2).unwrap());
         p.push(Tile::new(Color::Black, 3).unwrap());
         let s = Play::new(Some(p));
-        assert_eq!(s.is_valid_run(None), true);
+        assert_eq!(s.is_valid_run(false), true);
 
         // non-consecutive
         let mut p: Vec<Tile> = Vec::new();
@@ -124,7 +121,7 @@ mod tests {
         p.push(Tile::new(Color::Black, 3).unwrap());
         p.push(Tile::new(Color::Black, 5).unwrap());
         let s = Play::new(Some(p));
-        assert_eq!(s.is_valid_run(None), false);
+        assert_eq!(s.is_valid_run(false), false);
 
         // different colors
         let mut p: Vec<Tile> = Vec::new();
@@ -132,11 +129,11 @@ mod tests {
         p.push(Tile::new(Color::Red, 2).unwrap());
         p.push(Tile::new(Color::Black, 3).unwrap());
         let s = Play::new(Some(p));
-        assert_eq!(s.is_valid_run(None), false);
+        assert_eq!(s.is_valid_run(false), false);
 
         // empty
         let s = Play::new(None);
-        assert_eq!(s.is_valid_run(None), false);
+        assert_eq!(s.is_valid_run(false), false);
     }
 
     #[test]
@@ -147,11 +144,11 @@ mod tests {
         p.push(Tile::new(Color::Red, 1).unwrap());
         p.push(Tile::new(Color::Blue, 1).unwrap());
         let s = Play::new(Some(p));
-        assert_eq!(s.is_valid_group(None), true);
+        assert_eq!(s.is_valid_group(false), true);
 
         // empty
         let s = Play::new(None);
-        assert_eq!(s.is_valid_group(None), false);
+        assert_eq!(s.is_valid_group(false), false);
 
         // same color
         let mut p: Vec<Tile> = Vec::new();
@@ -159,14 +156,14 @@ mod tests {
         p.push(Tile::new(Color::Black, 1).unwrap());
         p.push(Tile::new(Color::Black, 1).unwrap());
         let s = Play::new(Some(p));
-        assert_eq!(s.is_valid_group(None), false);
+        assert_eq!(s.is_valid_group(false), false);
 
         // not enough
         let mut p: Vec<Tile> = Vec::new();
         p.push(Tile::new(Color::Black, 1).unwrap());
         p.push(Tile::new(Color::Red, 1).unwrap());
         let s = Play::new(Some(p));
-        assert_eq!(s.is_valid_group(None), false);
+        assert_eq!(s.is_valid_group(false), false);
 
         // duplicate color, not same number
         let mut p: Vec<Tile> = Vec::new();
@@ -174,7 +171,7 @@ mod tests {
         p.push(Tile::new(Color::Black, 2).unwrap());
         p.push(Tile::new(Color::Black, 3).unwrap());
         let s = Play::new(Some(p));
-        assert_eq!(s.is_valid_group(None), false);
+        assert_eq!(s.is_valid_group(false), false);
 
         // good colors, not same number
         let mut p: Vec<Tile> = Vec::new();
@@ -182,7 +179,7 @@ mod tests {
         p.push(Tile::new(Color::Red, 2).unwrap());
         p.push(Tile::new(Color::Blue, 3).unwrap());
         let s = Play::new(Some(p));
-        assert_eq!(s.is_valid_group(None), false);
+        assert_eq!(s.is_valid_group(false), false);
     }
 
     #[test]
@@ -246,7 +243,7 @@ mod tests {
 
         // empty
         let s = Play::new(None);
-        assert_eq!(s.can_add_tile(&Tile::new(Color::Yellow, 1).unwrap()), false);
+        assert_eq!(s.can_add_tile(&Tile::new(Color::Yellow, 1).unwrap()), true);
 
         // bad
         let mut s = Play::new(None);
