@@ -129,4 +129,82 @@ mod tests {
             vec![]
         );
     }
+
+    #[test]
+    fn add_tile() {
+        let mut b = Board::new();
+        let mut p = Play::new(None);
+        p.add_tile(&Tile::new(tile::Color::Black, 1).unwrap());
+        p.add_tile(&Tile::new(tile::Color::Black, 2).unwrap());
+        p.add_tile(&Tile::new(tile::Color::Black, 4).unwrap());
+        b.add_play(&p);
+        assert_eq!(b.plays[0].tiles.len(), 3);
+        assert_eq!(
+            b.plays[0].tiles[0],
+            Tile::new(tile::Color::Black, 1).unwrap()
+        );
+        assert_eq!(
+            b.plays[0].tiles[1],
+            Tile::new(tile::Color::Black, 2).unwrap()
+        );
+        assert_eq!(
+            b.plays[0].tiles[2],
+            Tile::new(tile::Color::Black, 4).unwrap()
+        );
+
+        b.add_tile(&Tile::new(tile::Color::Black, 3).unwrap(), 0);
+        assert_eq!(b.plays[0].tiles.len(), 4);
+        assert_eq!(
+            b.plays[0].tiles[0],
+            Tile::new(tile::Color::Black, 1).unwrap()
+        );
+        assert_eq!(
+            b.plays[0].tiles[1],
+            Tile::new(tile::Color::Black, 2).unwrap()
+        );
+        assert_eq!(
+            b.plays[0].tiles[2],
+            Tile::new(tile::Color::Black, 3).unwrap()
+        );
+        assert_eq!(
+            b.plays[0].tiles[3],
+            Tile::new(tile::Color::Black, 4).unwrap()
+        );
+    }
+
+    #[test]
+    fn get_neighbors() {
+        let mut b = Board::new();
+        let mut p = Play::new(None);
+        p.add_tile(&Tile::new(tile::Color::Black, 1).unwrap());
+        p.add_tile(&Tile::new(tile::Color::Black, 2).unwrap());
+        p.add_tile(&Tile::new(tile::Color::Black, 4).unwrap());
+        b.add_play(&p);
+        assert_eq!(
+            b.get_neighbors(&Tile::new(tile::Color::Black, 3).unwrap())
+                .len(),
+            1
+        );
+        assert_eq!(
+            b.get_neighbors(&Tile::new(tile::Color::Black, 5).unwrap())
+                .len(),
+            0
+        );
+
+        let mut b = Board::new();
+        let mut p = Play::new(None);
+        p.add_tile(&Tile::new(tile::Color::Black, 1).unwrap());
+        p.add_tile(&Tile::new(tile::Color::Black, 2).unwrap());
+        b.add_play(&p);
+        assert_eq!(
+            b.get_neighbors(&Tile::new(tile::Color::Black, 3).unwrap())
+                .len(),
+            1
+        );
+        assert_eq!(
+            b.get_neighbors(&Tile::new(tile::Color::Black, 4).unwrap())
+                .len(),
+            0
+        );
+    }
 }
