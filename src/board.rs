@@ -1,7 +1,7 @@
 use crate::play::Play;
 use crate::tile::Tile;
 
-#[derive(Clone, Debug, PartialEq, Eq, Default)]
+#[derive(Clone, Debug, PartialEq, Eq, Default, Hash)]
 pub struct Board {
     pub plays: Vec<Play>,
 }
@@ -13,8 +13,8 @@ impl Board {
         }
     }
 
-    pub fn add_play(&mut self, play: &Play) {
-        self.plays.push(play.clone());
+    pub fn add_play(&mut self, play: Play) {
+        self.plays.push(play);
     }
 
     pub fn is_valid(&self) -> bool {
@@ -31,7 +31,7 @@ impl Board {
         places
     }
 
-    fn add_tile(&mut self, tile: &Tile, i: usize) {
+    fn add_tile(&mut self, tile: Tile, i: usize) {
         self.plays[i].add_tile(tile)
     }
 
@@ -39,7 +39,7 @@ impl Board {
         let mut neighbors: Vec<Board> = Vec::new();
         for i in self.get_places_for_tile(tile) {
             let mut new_board = self.clone();
-            new_board.add_tile(tile, i);
+            new_board.add_tile(tile.clone(), i);
             neighbors.push(new_board);
         }
         neighbors
@@ -68,18 +68,18 @@ mod tests {
     fn add_play() {
         let mut b = Board::new();
         let mut p = Play::new(None);
-        p.add_tile(&Tile::new(tile::Color::Black, 1).unwrap());
-        p.add_tile(&Tile::new(tile::Color::Black, 2).unwrap());
-        p.add_tile(&Tile::new(tile::Color::Black, 3).unwrap());
-        b.add_play(&p);
+        p.add_tile(Tile::new(tile::Color::Black, 1).unwrap());
+        p.add_tile(Tile::new(tile::Color::Black, 2).unwrap());
+        p.add_tile(Tile::new(tile::Color::Black, 3).unwrap());
+        b.add_play(p.clone());
         assert_eq!(b.plays.len(), 1);
         assert_eq!(b.plays[0], p);
         assert_eq!(b.get_num_partial_plays(), 0);
 
         let mut p2 = Play::new(None);
-        p2.add_tile(&Tile::new(tile::Color::Black, 1).unwrap());
-        p2.add_tile(&Tile::new(tile::Color::Black, 2).unwrap());
-        b.add_play(&p2);
+        p2.add_tile(Tile::new(tile::Color::Black, 1).unwrap());
+        p2.add_tile(Tile::new(tile::Color::Black, 2).unwrap());
+        b.add_play(p2.clone());
         assert_eq!(b.plays.len(), 2);
         assert_eq!(b.plays[1], p2);
         assert_eq!(b.get_num_partial_plays(), 1);
@@ -89,16 +89,16 @@ mod tests {
     fn is_valid() {
         let mut b = Board::new();
         let mut p = Play::new(None);
-        p.add_tile(&Tile::new(tile::Color::Black, 1).unwrap());
-        p.add_tile(&Tile::new(tile::Color::Black, 2).unwrap());
-        p.add_tile(&Tile::new(tile::Color::Black, 3).unwrap());
-        b.add_play(&p);
+        p.add_tile(Tile::new(tile::Color::Black, 1).unwrap());
+        p.add_tile(Tile::new(tile::Color::Black, 2).unwrap());
+        p.add_tile(Tile::new(tile::Color::Black, 3).unwrap());
+        b.add_play(p);
         assert_eq!(b.is_valid(), true);
 
         let mut p2 = Play::new(None);
-        p2.add_tile(&Tile::new(tile::Color::Black, 1).unwrap());
-        p2.add_tile(&Tile::new(tile::Color::Black, 2).unwrap());
-        b.add_play(&p2);
+        p2.add_tile(Tile::new(tile::Color::Black, 1).unwrap());
+        p2.add_tile(Tile::new(tile::Color::Black, 2).unwrap());
+        b.add_play(p2);
         assert_eq!(b.is_valid(), false);
     }
 
@@ -106,10 +106,10 @@ mod tests {
     fn get_places_for_tile() {
         let mut b = Board::new();
         let mut p = Play::new(None);
-        p.add_tile(&Tile::new(tile::Color::Black, 1).unwrap());
-        p.add_tile(&Tile::new(tile::Color::Black, 2).unwrap());
-        p.add_tile(&Tile::new(tile::Color::Black, 3).unwrap());
-        b.add_play(&p);
+        p.add_tile(Tile::new(tile::Color::Black, 1).unwrap());
+        p.add_tile(Tile::new(tile::Color::Black, 2).unwrap());
+        p.add_tile(Tile::new(tile::Color::Black, 3).unwrap());
+        b.add_play(p);
         assert_eq!(
             b.get_places_for_tile(&Tile::new(tile::Color::Black, 4).unwrap()),
             vec![0]
@@ -121,9 +121,9 @@ mod tests {
 
         let mut b = Board::new();
         let mut p = Play::new(None);
-        p.add_tile(&Tile::new(tile::Color::Black, 1).unwrap());
-        p.add_tile(&Tile::new(tile::Color::Black, 2).unwrap());
-        b.add_play(&p);
+        p.add_tile(Tile::new(tile::Color::Black, 1).unwrap());
+        p.add_tile(Tile::new(tile::Color::Black, 2).unwrap());
+        b.add_play(p);
         assert_eq!(
             b.get_places_for_tile(&Tile::new(tile::Color::Black, 3).unwrap()),
             vec![0]
@@ -138,10 +138,10 @@ mod tests {
     fn add_tile() {
         let mut b = Board::new();
         let mut p = Play::new(None);
-        p.add_tile(&Tile::new(tile::Color::Black, 1).unwrap());
-        p.add_tile(&Tile::new(tile::Color::Black, 2).unwrap());
-        p.add_tile(&Tile::new(tile::Color::Black, 4).unwrap());
-        b.add_play(&p);
+        p.add_tile(Tile::new(tile::Color::Black, 1).unwrap());
+        p.add_tile(Tile::new(tile::Color::Black, 2).unwrap());
+        p.add_tile(Tile::new(tile::Color::Black, 4).unwrap());
+        b.add_play(p);
         assert_eq!(b.plays[0].tiles.len(), 3);
         assert_eq!(
             b.plays[0].tiles[0],
@@ -156,7 +156,7 @@ mod tests {
             Tile::new(tile::Color::Black, 4).unwrap()
         );
 
-        b.add_tile(&Tile::new(tile::Color::Black, 3).unwrap(), 0);
+        b.add_tile(Tile::new(tile::Color::Black, 3).unwrap(), 0);
         assert_eq!(b.plays[0].tiles.len(), 4);
         assert_eq!(
             b.plays[0].tiles[0],
@@ -180,10 +180,10 @@ mod tests {
     fn get_neighbors() {
         let mut b = Board::new();
         let mut p = Play::new(None);
-        p.add_tile(&Tile::new(tile::Color::Black, 1).unwrap());
-        p.add_tile(&Tile::new(tile::Color::Black, 2).unwrap());
-        p.add_tile(&Tile::new(tile::Color::Black, 4).unwrap());
-        b.add_play(&p);
+        p.add_tile(Tile::new(tile::Color::Black, 1).unwrap());
+        p.add_tile(Tile::new(tile::Color::Black, 2).unwrap());
+        p.add_tile(Tile::new(tile::Color::Black, 4).unwrap());
+        b.add_play(p);
         assert_eq!(
             b.get_neighbors(&Tile::new(tile::Color::Black, 3).unwrap())
                 .len(),
@@ -197,9 +197,9 @@ mod tests {
 
         let mut b = Board::new();
         let mut p = Play::new(None);
-        p.add_tile(&Tile::new(tile::Color::Black, 1).unwrap());
-        p.add_tile(&Tile::new(tile::Color::Black, 2).unwrap());
-        b.add_play(&p);
+        p.add_tile(Tile::new(tile::Color::Black, 1).unwrap());
+        p.add_tile(Tile::new(tile::Color::Black, 2).unwrap());
+        b.add_play(p);
         assert_eq!(
             b.get_neighbors(&Tile::new(tile::Color::Black, 3).unwrap())
                 .len(),

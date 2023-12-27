@@ -1,4 +1,5 @@
 mod board;
+mod board_solver;
 mod play;
 mod tile;
 
@@ -8,5 +9,5 @@ fn main() {
     println!("{}", p);
     println!("Hello, world!");
     let mut s = play::Play::new(None);
-    s.add_tile(&p);
+    s.add_tile(p);
 }
