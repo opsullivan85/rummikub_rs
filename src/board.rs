@@ -1,5 +1,5 @@
 use crate::play::Play;
-use crate::tile::{self, Tile};
+use crate::tile::Tile;
 
 #[derive(Clone, Debug, PartialEq, Eq, Default)]
 pub struct Board {
@@ -53,6 +53,7 @@ impl Board {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::tile;
 
     #[test]
     fn new_board() {
