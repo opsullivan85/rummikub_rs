@@ -8,5 +8,5 @@ fn main() {
     println!("{}", p);
     println!("Hello, world!");
     let mut s = play::Play::new(None);
-    s.add_piece(&p);
+    s.add_tile(&p);
 }

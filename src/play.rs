@@ -9,36 +9,38 @@ pub struct Play {
 pub static MIN_COLLECTION_SIZE: u32 = 3;
 
 impl Play {
-    pub fn new(pieces: Option<std::vec::Vec<Tile>>) -> Self {
-        let mut p: Vec<Tile> = pieces.unwrap_or_default();
+    pub fn new(tiles: Option<std::vec::Vec<Tile>>) -> Self {
+        let mut p: Vec<Tile> = tiles.unwrap_or_default();
         p.sort_unstable();
         Self { tiles: p }
     }
 
-    pub fn add_piece(&mut self, piece: &Tile) {
-        let pos = self.tiles.binary_search(piece).unwrap_or_else(|e| e);
-        self.tiles.insert(pos, piece.clone());
+    pub fn add_tile(&mut self, tile: &Tile) {
+        let pos = self.tiles.binary_search(tile).unwrap_or_else(|e| e);
+        self.tiles.insert(pos, tile.clone());
     }
 
-    pub fn can_add_piece(&self, piece: &Tile) -> bool {
+    pub fn can_add_tile(&self, tile: &Tile) -> bool {
         let mut new_set: Play = self.clone();
-        new_set.add_piece(piece);
-        return new_set.is_valid();
+        new_set.add_tile(tile);
+        return new_set.is_valid(None);
     }
 
-    pub fn is_valid(&self) -> bool {
-        return self.is_valid_run() || self.is_valid_group();
+    pub fn is_valid(&self, allow_partial: Option<bool>) -> bool {
+        return self.is_valid_run(allow_partial) || self.is_valid_group(allow_partial);
     }
 
-    pub fn is_valid_run(&self) -> bool {
-        if self.tiles.len() < MIN_COLLECTION_SIZE.try_into().unwrap() {
+    pub fn is_valid_run(&self, allow_partial: Option<bool>) -> bool {
+        if allow_partial.unwrap_or(false)
+            || self.tiles.len() < MIN_COLLECTION_SIZE.try_into().unwrap()
+        {
             return false;
         }
 
         let same_color = self
             .tiles
             .iter()
-            .all(|piece| piece.color == self.tiles[0].color);
+            .all(|tile| tile.color == self.tiles[0].color);
         if !same_color {
             return false;
         }
@@ -50,22 +52,24 @@ impl Play {
         return consecutive;
     }
 
-    pub fn is_valid_group(&self) -> bool {
-        if self.tiles.len() < MIN_COLLECTION_SIZE.try_into().unwrap() {
+    pub fn is_valid_group(&self, allow_partial: Option<bool>) -> bool {
+        if allow_partial.unwrap_or(false)
+            || self.tiles.len() < MIN_COLLECTION_SIZE.try_into().unwrap()
+        {
             return false;
         }
 
         let all_same_number = self
             .tiles
             .iter()
-            .all(|piece| piece.number == self.tiles[0].number);
+            .all(|tile| tile.number == self.tiles[0].number);
         if !all_same_number {
             return false;
         }
 
         let mut colors_count: HashMap<Tile, u32> = HashMap::new();
-        for piece in self.tiles.iter() {
-            *colors_count.entry(piece.clone()).or_insert(0) += 1
+        for tile in self.tiles.iter() {
+            *colors_count.entry(tile.clone()).or_insert(0) += 1
         }
 
         let no_duplicate_colors = colors_count.values().all(|num| *num == 0 || *num == 1);
@@ -93,11 +97,11 @@ mod tests {
     }
 
     #[test]
-    fn add_piece() {
+    fn add_tile() {
         let mut s = Play::new(None);
-        s.add_piece(&Tile::new(Color::Black, 1).unwrap());
-        s.add_piece(&Tile::new(Color::Black, 3).unwrap());
-        s.add_piece(&Tile::new(Color::Black, 2).unwrap());
+        s.add_tile(&Tile::new(Color::Black, 1).unwrap());
+        s.add_tile(&Tile::new(Color::Black, 3).unwrap());
+        s.add_tile(&Tile::new(Color::Black, 2).unwrap());
         assert_eq!(s.tiles.len(), 3);
         assert_eq!(s.tiles[0], Tile::new(Color::Black, 1).unwrap());
         assert_eq!(s.tiles[1], Tile::new(Color::Black, 2).unwrap());
@@ -112,7 +116,7 @@ mod tests {
         p.push(Tile::new(Color::Black, 2).unwrap());
         p.push(Tile::new(Color::Black, 3).unwrap());
         let s = Play::new(Some(p));
-        assert_eq!(s.is_valid_run(), true);
+        assert_eq!(s.is_valid_run(None), true);
 
         // non-consecutive
         let mut p: Vec<Tile> = Vec::new();
@@ -120,7 +124,7 @@ mod tests {
         p.push(Tile::new(Color::Black, 3).unwrap());
         p.push(Tile::new(Color::Black, 5).unwrap());
         let s = Play::new(Some(p));
-        assert_eq!(s.is_valid_run(), false);
+        assert_eq!(s.is_valid_run(None), false);
 
         // different colors
         let mut p: Vec<Tile> = Vec::new();
@@ -128,11 +132,11 @@ mod tests {
         p.push(Tile::new(Color::Red, 2).unwrap());
         p.push(Tile::new(Color::Black, 3).unwrap());
         let s = Play::new(Some(p));
-        assert_eq!(s.is_valid_run(), false);
+        assert_eq!(s.is_valid_run(None), false);
 
         // empty
         let s = Play::new(None);
-        assert_eq!(s.is_valid_run(), false);
+        assert_eq!(s.is_valid_run(None), false);
     }
 
     #[test]
@@ -143,11 +147,11 @@ mod tests {
         p.push(Tile::new(Color::Red, 1).unwrap());
         p.push(Tile::new(Color::Blue, 1).unwrap());
         let s = Play::new(Some(p));
-        assert_eq!(s.is_valid_group(), true);
+        assert_eq!(s.is_valid_group(None), true);
 
         // empty
         let s = Play::new(None);
-        assert_eq!(s.is_valid_group(), false);
+        assert_eq!(s.is_valid_group(None), false);
 
         // same color
         let mut p: Vec<Tile> = Vec::new();
@@ -155,14 +159,14 @@ mod tests {
         p.push(Tile::new(Color::Black, 1).unwrap());
         p.push(Tile::new(Color::Black, 1).unwrap());
         let s = Play::new(Some(p));
-        assert_eq!(s.is_valid_group(), false);
+        assert_eq!(s.is_valid_group(None), false);
 
         // not enough
         let mut p: Vec<Tile> = Vec::new();
         p.push(Tile::new(Color::Black, 1).unwrap());
         p.push(Tile::new(Color::Red, 1).unwrap());
         let s = Play::new(Some(p));
-        assert_eq!(s.is_valid_group(), false);
+        assert_eq!(s.is_valid_group(None), false);
 
         // duplicate color, not same number
         let mut p: Vec<Tile> = Vec::new();
@@ -170,7 +174,7 @@ mod tests {
         p.push(Tile::new(Color::Black, 2).unwrap());
         p.push(Tile::new(Color::Black, 3).unwrap());
         let s = Play::new(Some(p));
-        assert_eq!(s.is_valid_group(), false);
+        assert_eq!(s.is_valid_group(None), false);
 
         // good colors, not same number
         let mut p: Vec<Tile> = Vec::new();
@@ -178,7 +182,7 @@ mod tests {
         p.push(Tile::new(Color::Red, 2).unwrap());
         p.push(Tile::new(Color::Blue, 3).unwrap());
         let s = Play::new(Some(p));
-        assert_eq!(s.is_valid_group(), false);
+        assert_eq!(s.is_valid_group(None), false);
     }
 
     #[test]
@@ -189,7 +193,7 @@ mod tests {
         p.push(Tile::new(Color::Black, 2).unwrap());
         p.push(Tile::new(Color::Black, 3).unwrap());
         let s = Play::new(Some(p));
-        assert_eq!(s.is_valid(), true);
+        assert_eq!(s.is_valid(None), true);
 
         // good group
         let mut p: Vec<Tile> = Vec::new();
@@ -197,11 +201,11 @@ mod tests {
         p.push(Tile::new(Color::Red, 1).unwrap());
         p.push(Tile::new(Color::Blue, 1).unwrap());
         let s = Play::new(Some(p));
-        assert_eq!(s.is_valid(), true);
+        assert_eq!(s.is_valid(None), true);
 
         // empty
         let s = Play::new(None);
-        assert_eq!(s.is_valid(), false);
+        assert_eq!(s.is_valid(None), false);
 
         // bad
         let mut p: Vec<Tile> = Vec::new();
@@ -209,52 +213,46 @@ mod tests {
         p.push(Tile::new(Color::Blue, 3).unwrap());
         p.push(Tile::new(Color::Red, 5).unwrap());
         let s = Play::new(Some(p));
-        assert_eq!(s.is_valid(), false);
+        assert_eq!(s.is_valid(None), false);
     }
 
     #[test]
-    fn can_add_piece() {
+    fn can_add_tile() {
         // good run
         let mut s = Play::new(None);
-        s.add_piece(&Tile::new(Color::Black, 1).unwrap());
-        s.add_piece(&Tile::new(Color::Black, 2).unwrap());
-        s.add_piece(&Tile::new(Color::Black, 3).unwrap());
-        assert_eq!(s.can_add_piece(&Tile::new(Color::Black, 4).unwrap()), true);
+        s.add_tile(&Tile::new(Color::Black, 1).unwrap());
+        s.add_tile(&Tile::new(Color::Black, 2).unwrap());
+        s.add_tile(&Tile::new(Color::Black, 3).unwrap());
+        assert_eq!(s.can_add_tile(&Tile::new(Color::Black, 4).unwrap()), true);
 
         // good group
         let mut s = Play::new(None);
-        s.add_piece(&Tile::new(Color::Black, 1).unwrap());
-        s.add_piece(&Tile::new(Color::Red, 1).unwrap());
-        s.add_piece(&Tile::new(Color::Blue, 1).unwrap());
-        assert_eq!(s.can_add_piece(&Tile::new(Color::Yellow, 1).unwrap()), true);
+        s.add_tile(&Tile::new(Color::Black, 1).unwrap());
+        s.add_tile(&Tile::new(Color::Red, 1).unwrap());
+        s.add_tile(&Tile::new(Color::Blue, 1).unwrap());
+        assert_eq!(s.can_add_tile(&Tile::new(Color::Yellow, 1).unwrap()), true);
 
         // good run, short
         let mut s = Play::new(None);
-        s.add_piece(&Tile::new(Color::Black, 1).unwrap());
-        s.add_piece(&Tile::new(Color::Black, 2).unwrap());
-        assert_eq!(s.can_add_piece(&Tile::new(Color::Black, 3).unwrap()), true);
+        s.add_tile(&Tile::new(Color::Black, 1).unwrap());
+        s.add_tile(&Tile::new(Color::Black, 2).unwrap());
+        assert_eq!(s.can_add_tile(&Tile::new(Color::Black, 3).unwrap()), true);
 
         // good group, short
         let mut s = Play::new(None);
-        s.add_piece(&Tile::new(Color::Black, 1).unwrap());
-        s.add_piece(&Tile::new(Color::Red, 1).unwrap());
-        assert_eq!(s.can_add_piece(&Tile::new(Color::Yellow, 1).unwrap()), true);
+        s.add_tile(&Tile::new(Color::Black, 1).unwrap());
+        s.add_tile(&Tile::new(Color::Red, 1).unwrap());
+        assert_eq!(s.can_add_tile(&Tile::new(Color::Yellow, 1).unwrap()), true);
 
         // empty
         let s = Play::new(None);
-        assert_eq!(
-            s.can_add_piece(&Tile::new(Color::Yellow, 1).unwrap()),
-            false
-        );
+        assert_eq!(s.can_add_tile(&Tile::new(Color::Yellow, 1).unwrap()), false);
 
         // bad
         let mut s = Play::new(None);
-        s.add_piece(&Tile::new(Color::Black, 1).unwrap());
-        s.add_piece(&Tile::new(Color::Blue, 3).unwrap());
-        s.add_piece(&Tile::new(Color::Red, 5).unwrap());
-        assert_eq!(
-            s.can_add_piece(&Tile::new(Color::Yellow, 1).unwrap()),
-            false
-        );
+        s.add_tile(&Tile::new(Color::Black, 1).unwrap());
+        s.add_tile(&Tile::new(Color::Blue, 3).unwrap());
+        s.add_tile(&Tile::new(Color::Red, 5).unwrap());
+        assert_eq!(s.can_add_tile(&Tile::new(Color::Yellow, 1).unwrap()), false);
     }
 }
