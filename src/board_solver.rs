@@ -1,6 +1,8 @@
 use crate::board::Board;
 use crate::play::Play;
+use crate::tile::Color;
 use crate::tile::Tile;
+use crate::tile::MAX_TILE_NUM;
 use std::collections::HashSet;
 use std::collections::VecDeque;
 
@@ -20,9 +22,81 @@ pub fn add_to_board(board: &Board, tiles: &Vec<Tile>) -> Result<Board, String> {
     solve(&tiles_to_solve)
 }
 
+fn are_tiles_feasible(tiles: &Vec<Tile>) -> bool {
+    static COLORS: [Color; 4] = [Color::Black, Color::Blue, Color::Red, Color::Yellow];
+
+    let mut occupancy_grid: [[bool; 13]; 4] = [[false; 13]; 4];
+
+    for tile in tiles {
+        let color_index = COLORS.iter().position(|c| *c == tile.color).unwrap();
+        occupancy_grid[color_index][tile.number as usize - 1] = true;
+    }
+
+    let mut straight_feasible: Vec<bool> = vec![false; tiles.len()];
+    let mut combination_fesable: Vec<bool> = vec![false; tiles.len()];
+
+    // check for straights
+    for (i, tile) in tiles.iter().enumerate() {
+        let color_index = COLORS.iter().position(|c| *c == tile.color).unwrap();
+        if (tile.number == 1)
+            && occupancy_grid[color_index][tile.number as usize + 1 - 1]
+            && occupancy_grid[color_index][tile.number as usize + 2 - 1]
+        {
+            straight_feasible[i] = true;
+        } else if (tile.number == MAX_TILE_NUM)
+            && occupancy_grid[color_index][tile.number as usize - 1 - 1]
+            && occupancy_grid[color_index][tile.number as usize - 2 - 1]
+        {
+            straight_feasible[i] = true;
+        } else if (1 < tile.number && tile.number < MAX_TILE_NUM)
+            && occupancy_grid[color_index][tile.number as usize + 1 - 1]
+            && occupancy_grid[color_index][tile.number as usize - 1 - 1]
+        {
+            straight_feasible[i] = true;
+        } else if (tile.number >= 3)
+            && occupancy_grid[color_index][tile.number as usize - 2 - 1]
+            && occupancy_grid[color_index][tile.number as usize - 1 - 1]
+        {
+            straight_feasible[i] = true;
+        } else if (tile.number <= MAX_TILE_NUM - 2)
+            && occupancy_grid[color_index][tile.number as usize + 2 - 1]
+            && occupancy_grid[color_index][tile.number as usize + 1 - 1]
+        {
+            straight_feasible[i] = true;
+        }
+    }
+
+    // check for combinations
+    for (i, tile) in tiles.iter().enumerate() {
+        // Don't need to double check the same tile
+        if straight_feasible[i] {
+            continue;
+        }
+
+        if occupancy_grid
+            .iter()
+            .filter(|row| row[tile.number as usize - 1] == true)
+            .count()
+            >= 3
+        {
+            combination_fesable[i] = true;
+        }
+    }
+
+    let valid = straight_feasible
+        .iter()
+        .zip(combination_fesable.iter())
+        .all(|(s, c)| *s || *c);
+    valid
+}
+
 pub fn solve(tiles: &Vec<Tile>) -> Result<Board, String> {
     if tiles.len() < 3 {
         return Err("Not enough tiles to make a board".to_string());
+    }
+
+    if !are_tiles_feasible(tiles) {
+        return Err("Could not find valid board configuration".to_string());
     }
 
     let mut explored_nodes: HashSet<Board> = HashSet::new();
@@ -116,5 +190,55 @@ mod tests {
         let mut b = Board::new();
         b = super::add_to_board(&b, &tiles).unwrap();
         assert_eq!(b.plays.len(), 1);
+    }
+
+    #[test]
+    fn are_tiles_feasible() {
+        let mut tiles = vec![
+            Tile::new(tile::Color::Black, 1).unwrap(),
+            Tile::new(tile::Color::Black, 2).unwrap(),
+            Tile::new(tile::Color::Black, 3).unwrap(),
+        ];
+        assert_eq!(super::are_tiles_feasible(&tiles), true);
+
+        tiles = vec![
+            Tile::new(tile::Color::Black, 1).unwrap(),
+            Tile::new(tile::Color::Black, 2).unwrap(),
+            Tile::new(tile::Color::Black, 13).unwrap(),
+        ];
+        assert_eq!(super::are_tiles_feasible(&tiles), false);
+
+        tiles = vec![
+            Tile::new(tile::Color::Black, 1).unwrap(),
+            Tile::new(tile::Color::Black, 2).unwrap(),
+            Tile::new(tile::Color::Blue, 2).unwrap(),
+        ];
+        assert_eq!(super::are_tiles_feasible(&tiles), false);
+
+        tiles = vec![
+            Tile::new(tile::Color::Black, 1).unwrap(),
+            Tile::new(tile::Color::Black, 2).unwrap(),
+            Tile::new(tile::Color::Blue, 2).unwrap(),
+            Tile::new(tile::Color::Red, 2).unwrap(),
+        ];
+        assert_eq!(super::are_tiles_feasible(&tiles), false);
+
+        tiles = vec![
+            Tile::new(tile::Color::Black, 1).unwrap(),
+            Tile::new(tile::Color::Black, 2).unwrap(),
+            Tile::new(tile::Color::Blue, 2).unwrap(),
+            Tile::new(tile::Color::Red, 2).unwrap(),
+            Tile::new(tile::Color::Yellow, 2).unwrap(),
+        ];
+        assert_eq!(super::are_tiles_feasible(&tiles), false);
+
+        tiles = vec![
+            Tile::new(tile::Color::Black, 1).unwrap(),
+            Tile::new(tile::Color::Black, 2).unwrap(),
+            Tile::new(tile::Color::Black, 3).unwrap(),
+            Tile::new(tile::Color::Blue, 2).unwrap(),
+            Tile::new(tile::Color::Red, 2).unwrap(),
+        ];
+        assert_eq!(super::are_tiles_feasible(&tiles), true);
     }
 }
