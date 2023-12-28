@@ -6,6 +6,17 @@ pub struct Board {
     pub plays: Vec<Play>,
 }
 
+impl std::fmt::Display for Board {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let mut s = String::new();
+        s.push_str("Board:\n");
+        for play in self.plays.iter() {
+            s.push_str(&format!("\t{}\n", play));
+        }
+        write!(f, "{}", s)
+    }
+}
+
 impl Board {
     pub fn new() -> Self {
         Self {

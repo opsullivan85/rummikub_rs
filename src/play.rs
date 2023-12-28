@@ -8,6 +8,27 @@ pub struct Play {
 
 pub const MIN_COLLECTION_SIZE: u32 = 3;
 
+impl std::fmt::Display for Play {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let mut s = String::new();
+
+        if self.tiles.len() == 0 {
+            s.push_str("Empty Play");
+        } else if self.is_valid_run(false) {
+            s.push_str("Run: ");
+        } else if self.is_valid_group(false) {
+            s.push_str("Group: ");
+        } else {
+            s.push_str("Invalid Play: ");
+        }
+
+        for tile in self.tiles.iter() {
+            s.push_str(&format!("{} ", tile));
+        }
+        write!(f, "{}", s)
+    }
+}
+
 impl Play {
     pub fn new(tiles: Option<std::vec::Vec<Tile>>) -> Self {
         let mut p: Vec<Tile> = tiles.unwrap_or_default();

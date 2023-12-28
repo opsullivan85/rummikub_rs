@@ -1,13 +1,15 @@
 use crate::tile::{self, Tile};
+use rand::seq::SliceRandom;
+use rand::thread_rng;
 
 pub struct DrawPile {
-    tiles: Vec<Tile>,
+    pub tiles: Vec<Tile>,
 }
 
 pub const DUPLICATES_IN_PILE: u8 = 2;
 
 impl DrawPile {
-    pub fn new() -> Self {
+    pub fn new(shuffle: Option<bool>) -> Self {
         let mut pile = DrawPile { tiles: Vec::new() };
 
         for _ in 0..DUPLICATES_IN_PILE {
@@ -23,7 +25,16 @@ impl DrawPile {
             }
         }
 
+        if shuffle.unwrap_or(true) {
+            let mut rng = thread_rng();
+            pile.tiles.shuffle(&mut rng);
+        }
+
         pile
+    }
+
+    pub fn draw(&mut self) -> Option<Tile> {
+        self.tiles.pop()
     }
 }
 
@@ -36,5 +47,8 @@ mod tests {
         let p = DrawPile::new();
         const NUMBER_PIECES_IN_RUMMIKUB: usize = 104;
         assert_eq!(p.tiles.len(), NUMBER_PIECES_IN_RUMMIKUB);
+
+        let p2 = DrawPile::new();
+        assert_ne!(p.tiles, p2.tiles);
     }
 }
