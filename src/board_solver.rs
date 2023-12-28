@@ -40,9 +40,7 @@ pub fn solve(tiles: &Vec<Tile>) -> Result<Board, String> {
             // try to add the piece in a new play
             if search_space.len() == 0 {
                 let mut new_neighbor = node.board.clone();
-                new_neighbor.add_play(Play {
-                    tiles: vec![tile.clone()],
-                });
+                new_neighbor.add_play(Play::new(Some(vec![tile.clone()])));
                 search_space.push(new_neighbor);
             }
 
