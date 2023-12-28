@@ -10,6 +10,16 @@ struct SolverNode {
     invalid_depth: u8,
 }
 
+pub fn add_to_board(board: &Board, tiles: &Vec<Tile>) -> Result<Board, String> {
+    let mut tiles_to_solve: Vec<Tile> = Vec::new();
+    board
+        .plays
+        .iter()
+        .for_each(|play| tiles_to_solve.append(&mut play.tiles.clone()));
+    tiles_to_solve.append(&mut tiles.clone());
+    solve(&tiles_to_solve)
+}
+
 pub fn solve(tiles: &Vec<Tile>) -> Result<Board, String> {
     if tiles.len() < 3 {
         return Err("Not enough tiles to make a board".to_string());
@@ -93,6 +103,18 @@ mod tests {
             Tile::new(tile::Color::Black, 3).unwrap(),
         ];
         let b = super::solve(&tiles).unwrap();
+        assert_eq!(b.plays.len(), 1);
+    }
+
+    #[test]
+    fn add_to_board() {
+        let tiles = vec![
+            Tile::new(tile::Color::Black, 1).unwrap(),
+            Tile::new(tile::Color::Black, 2).unwrap(),
+            Tile::new(tile::Color::Black, 3).unwrap(),
+        ];
+        let mut b = Board::new();
+        b = super::add_to_board(&b, &tiles).unwrap();
         assert_eq!(b.plays.len(), 1);
     }
 }

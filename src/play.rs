@@ -3,7 +3,7 @@ use std::collections::HashMap;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Play {
-    pub tiles: std::vec::Vec<Tile>,
+    pub tiles: Vec<Tile>,
 }
 
 pub const MIN_COLLECTION_SIZE: u32 = 3;
