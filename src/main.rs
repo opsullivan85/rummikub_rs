@@ -20,7 +20,7 @@ fn main() {
     let mut board = board::Board::new();
 
     let mut player1_turn = true;
-    for _ in 0..3 {
+    for _ in 0..30 {
         if player1_turn {
             board = player1_hand.take_turn(board, &pile);
             println!("Player 1 took turn");
@@ -32,5 +32,6 @@ fn main() {
         println!("{}", board);
         println!("Player 1: {}", player1_hand);
         println!("Player 2: {}", player2_hand);
+        println!("\n\n")
     }
 }

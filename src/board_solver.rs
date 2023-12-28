@@ -49,6 +49,11 @@ pub fn solve(tiles: &Vec<Tile>) -> Result<Board, String> {
             // If there is no valid moves in the search space,
             // try to add the piece in a new play
             if search_space.len() == 0 {
+                // Don't add a new play if there are already
+                // just skip the node
+                if node.board.get_num_partial_plays() > 0 {
+                    continue;
+                }
                 let mut new_neighbor = node.board.clone();
                 new_neighbor.add_play(Play::new(Some(vec![tile.clone()])));
                 search_space.push(new_neighbor);
@@ -60,11 +65,6 @@ pub fn solve(tiles: &Vec<Tile>) -> Result<Board, String> {
                     continue;
                 }
                 explored_nodes.insert(neighbor.clone());
-
-                // Skip boards with more than 1 currently incomplete play
-                if neighbor.get_num_partial_plays() > 1 {
-                    continue;
-                }
 
                 let invalid_depth: u8 = if neighbor.is_valid() {
                     0
