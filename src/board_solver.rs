@@ -94,7 +94,7 @@ mod tests {
             Tile::new(tile::Color::Black, 2).unwrap(),
             Tile::new(tile::Color::Black, 3).unwrap(),
         ];
-        let b = board_solver::solve(tiles).unwrap();
+        let b = super::solve(tiles).unwrap();
         assert_eq!(b.plays.len(), 1);
     }
 }

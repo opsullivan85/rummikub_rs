@@ -44,11 +44,11 @@ mod tests {
 
     #[test]
     fn new() {
-        let p = DrawPile::new();
+        let p = DrawPile::new(None);
         const NUMBER_PIECES_IN_RUMMIKUB: usize = 104;
         assert_eq!(p.tiles.len(), NUMBER_PIECES_IN_RUMMIKUB);
 
-        let p2 = DrawPile::new();
+        let p2 = DrawPile::new(None);
         assert_ne!(p.tiles, p2.tiles);
     }
 }
