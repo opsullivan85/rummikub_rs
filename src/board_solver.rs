@@ -10,7 +10,7 @@ struct SolverNode {
     invalid_depth: u8,
 }
 
-pub fn solve(tiles: Vec<Tile>) -> Result<Board, String> {
+pub fn solve(tiles: &Vec<Tile>) -> Result<Board, String> {
     if tiles.len() < 3 {
         return Err("Not enough tiles to make a board".to_string());
     }
@@ -19,7 +19,7 @@ pub fn solve(tiles: Vec<Tile>) -> Result<Board, String> {
     let mut queue: VecDeque<SolverNode> = VecDeque::new();
     queue.push_back(SolverNode {
         board: Board::new(),
-        unplaced_tiles: tiles,
+        unplaced_tiles: tiles.clone(),
         invalid_depth: 0,
     });
 
@@ -94,7 +94,7 @@ mod tests {
             Tile::new(tile::Color::Black, 2).unwrap(),
             Tile::new(tile::Color::Black, 3).unwrap(),
         ];
-        let b = super::solve(tiles).unwrap();
+        let b = super::solve(&tiles).unwrap();
         assert_eq!(b.plays.len(), 1);
     }
 }
