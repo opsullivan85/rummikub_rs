@@ -6,6 +6,8 @@ pub enum Color {
     Black,
 }
 
+pub const MAX_TILE_NUM: u8 = 13;
+
 impl std::fmt::Display for Color {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let s: &'static str = match self {
@@ -26,7 +28,7 @@ pub struct Tile {
 
 impl Tile {
     pub fn new(color: Color, number: u8) -> Result<Self, &'static str> {
-        if number >= 1 && number <= 13 {
+        if number >= 1 && number <= MAX_TILE_NUM {
             Ok(Self { color, number })
         } else {
             Err("Invalid Piece Number")

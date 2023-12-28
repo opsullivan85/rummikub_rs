@@ -6,7 +6,7 @@ pub struct Play {
     pub tiles: std::vec::Vec<Tile>,
 }
 
-pub static MIN_COLLECTION_SIZE: u32 = 3;
+pub const MIN_COLLECTION_SIZE: u32 = 3;
 
 impl Play {
     pub fn new(tiles: Option<std::vec::Vec<Tile>>) -> Self {
