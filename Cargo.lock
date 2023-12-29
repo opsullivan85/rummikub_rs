@@ -404,6 +404,7 @@ version = "0.1.0"
 dependencies = [
  "criterion",
  "itertools 0.12.0",
+ "once_cell",
  "rand",
  "rand_chacha",
  "strum",

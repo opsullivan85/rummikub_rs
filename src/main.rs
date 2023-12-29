@@ -20,12 +20,20 @@ fn main() {
     let mut board = board::Board::new();
 
     let mut player1_turn = true;
-    for _ in 0..30 {
+    let mut play_size: Option<usize> = None;
+    for i in 0..300 {
+        // play_size = if board.plays.len() == 0 || (i / 2) % 3 == 0 {
+        //     println!("turn size 3");
+        //     Some(3)
+        // } else {
+        //     println!("turn size 1");
+        //     Some(1)
+        // };
         if player1_turn {
-            board = player1_hand.take_turn(board, &pile);
+            board = player1_hand.take_turn(board, &pile, play_size);
             println!("Player 1 took turn");
         } else {
-            board = player2_hand.take_turn(board, &pile);
+            board = player2_hand.take_turn(board, &pile, play_size);
             println!("Player 2 took turn");
         }
         player1_turn = !player1_turn;

@@ -3,6 +3,7 @@ use crate::play::Play;
 use crate::tile::Color;
 use crate::tile::Tile;
 use crate::tile::MAX_TILE_NUM;
+use once_cell::sync::Lazy;
 use std::collections::HashSet;
 use std::collections::VecDeque;
 
@@ -11,6 +12,8 @@ struct SolverNode {
     unplaced_tiles: Vec<Tile>,
     invalid_depth: u8,
 }
+
+static mut INVALID_TILES_CACHE: Lazy<HashSet<Vec<Tile>>> = Lazy::new(|| HashSet::new());
 
 pub fn add_to_board(board: &Board, tiles: &Vec<Tile>) -> Result<Board, String> {
     let mut tiles_to_solve: Vec<Tile> = Vec::new();
@@ -90,15 +93,44 @@ fn are_tiles_feasible(tiles: &Vec<Tile>) -> bool {
     valid
 }
 
+fn is_subset(board: Board, leaves: Vec<Board>) -> (bool, Vec<Board>) {
+    for leaf in leaves.clone() {
+        if board.is_subset(&leaf) {
+            return (true, leaves);
+        }
+    }
+    let filtered: Vec<Board> = leaves
+        .iter()
+        .filter(|l| !l.is_subset(&board))
+        .cloned()
+        .collect();
+    let mut leaves = filtered;
+    leaves.push(board);
+    return (false, leaves);
+}
+
 pub fn solve(tiles: &Vec<Tile>) -> Result<Board, String> {
+    let mut tiles = tiles.clone();
+    tiles.sort_unstable();
+
     if tiles.len() < 3 {
         return Err("Not enough tiles to make a board".to_string());
     }
 
-    if !are_tiles_feasible(tiles) {
+    unsafe {
+        if INVALID_TILES_CACHE.contains(&tiles) {
+            return Err("Could not find valid board configuration".to_string());
+        }
+    }
+
+    if !are_tiles_feasible(&tiles) {
+        unsafe {
+            INVALID_TILES_CACHE.insert(tiles.clone());
+        }
         return Err("Could not find valid board configuration".to_string());
     }
 
+    let mut leaves: Vec<Board> = Vec::new();
     let mut explored_nodes: HashSet<Board> = HashSet::new();
     let mut queue: VecDeque<SolverNode> = VecDeque::new();
     queue.push_back(SolverNode {
@@ -107,11 +139,26 @@ pub fn solve(tiles: &Vec<Tile>) -> Result<Board, String> {
         invalid_depth: 0,
     });
 
+    let mut num_nodes_explored = 0;
     while !queue.is_empty() {
         let node = queue.pop_back().unwrap();
-
         if node.unplaced_tiles.len() == 0 && node.board.is_valid() {
             return Ok(node.board);
+        }
+
+        if num_nodes_explored > (((tiles.len() as f32) / 1.9).powi(2) + 20.0) as u32 {
+            unsafe {
+                INVALID_TILES_CACHE.insert(tiles.clone());
+            }
+            return Err("Could not find valid board configuration".to_string());
+        }
+
+        // Don't explore boards that are subsets of
+        // boards that have already been explored
+        let (is_subset, new_leaves) = is_subset(node.board.clone(), leaves);
+        leaves = new_leaves;
+        if is_subset {
+            continue;
         }
 
         for (i, tile) in node.unplaced_tiles.iter().enumerate() {
@@ -151,7 +198,7 @@ pub fn solve(tiles: &Vec<Tile>) -> Result<Board, String> {
                 if invalid_depth >= 3 {
                     continue;
                 }
-
+                num_nodes_explored += 1;
                 queue.push_back(SolverNode {
                     board: neighbor,
                     unplaced_tiles: other_pieces.clone(),
@@ -161,6 +208,9 @@ pub fn solve(tiles: &Vec<Tile>) -> Result<Board, String> {
         }
     }
 
+    unsafe {
+        INVALID_TILES_CACHE.insert(tiles.clone());
+    }
     return Err("Could not find valid board configuration".to_string());
 }
 

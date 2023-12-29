@@ -25,12 +25,17 @@ impl std::fmt::Display for Hand {
 
 impl Hand {
     pub fn new(tiles: Option<std::vec::Vec<Tile>>) -> Self {
-        let mut p: Vec<Tile> = tiles.unwrap_or_default();
+        let p: Vec<Tile> = tiles.unwrap_or_default();
         Self { tiles: p }
     }
 
-    pub fn take_turn(&mut self, board: Board, draw_pile: &Rc<RefCell<DrawPile>>) -> Board {
-        let combination_upper_bound = min(3, self.tiles.len());
+    pub fn take_turn(
+        &mut self,
+        board: Board,
+        draw_pile: &Rc<RefCell<DrawPile>>,
+        play_size_upper_bound: Option<usize>,
+    ) -> Board {
+        let combination_upper_bound = min(play_size_upper_bound.unwrap_or(3), self.tiles.len());
         for combination_size in (1..combination_upper_bound + 1).rev() {
             for combination in self.tiles.iter().combinations(combination_size) {
                 let mut tiles: Vec<Tile> = Vec::new();

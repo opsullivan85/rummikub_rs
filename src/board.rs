@@ -1,3 +1,5 @@
+use itertools::Itertools;
+
 use crate::play::Play;
 use crate::tile::Tile;
 
@@ -61,6 +63,41 @@ impl Board {
             .iter()
             .filter(|play| !play.is_valid(None))
             .count()
+    }
+
+    pub fn is_subset(&self, other: &Board) -> bool {
+        if self.plays.iter().any(|play| play.tiles.len() == 1) {
+            return false;
+        }
+        let unique_plays = self.plays.iter().filter(|play| !other.plays.contains(play));
+        let mut has_unique = false;
+
+        for play in unique_plays {
+            has_unique = true;
+            match other
+                .plays
+                .iter()
+                .position(|o| o.tiles.iter().contains(play.tiles.first().unwrap()))
+            {
+                Some(pos) => {
+                    if play
+                        .tiles
+                        .iter()
+                        .all(|tile| other.plays[pos].tiles.contains(tile))
+                    {
+                        return true;
+                    }
+                }
+                None => continue,
+            }
+        }
+        // If there were unique plays, but none of them were subsets, then
+        // this board is not a subset
+        if has_unique {
+            return false;
+        }
+        // If there were no unique plays, then this board is a subset
+        return true;
     }
 }
 
@@ -221,5 +258,34 @@ mod tests {
                 .len(),
             0
         );
+    }
+
+    #[test]
+    fn is_subset() {
+        let mut b123 = Board::new();
+        let mut p123 = Play::new(None);
+        p123.add_tile(Tile::new(tile::Color::Black, 1).unwrap());
+        p123.add_tile(Tile::new(tile::Color::Black, 2).unwrap());
+        p123.add_tile(Tile::new(tile::Color::Black, 3).unwrap());
+        b123.add_play(p123);
+
+        let b2 = b123.clone();
+
+        assert_eq!(b123.is_subset(&b2), true);
+        assert_eq!(b2.is_subset(&b123), true);
+
+        let mut b1234 = b123.clone();
+        b1234.plays[0].add_tile(Tile::new(tile::Color::Black, 4).unwrap());
+
+        assert_eq!(b123.is_subset(&b1234), true);
+        assert_eq!(b1234.is_subset(&b123), false);
+
+        let mut b1 = Board::new();
+        let mut p1 = Play::new(None);
+        p1.add_tile(Tile::new(tile::Color::Black, 1).unwrap());
+        b1.add_play(p1);
+
+        assert_eq!(b1.is_subset(&b123), false);
+        assert_eq!(b123.is_subset(&b1), false);
     }
 }
