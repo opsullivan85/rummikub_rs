@@ -82,7 +82,7 @@ mod tests {
             ])));
             let draw_pile = Rc::new(RefCell::new(DrawPile::new(Some(false))));
             let mut hand = Hand::new(Some(vec![Tile::new(Color::Red, 4).unwrap()]));
-            let solution = hand.take_turn(board, &draw_pile);
+            let solution = hand.take_turn(board, &draw_pile, None);
             assert_eq!(solution.plays.len(), 1);
             assert_eq!(solution.plays[0].tiles.len(), 4);
         }
@@ -100,7 +100,7 @@ mod tests {
                 Tile::new(Color::Red, 1).unwrap(),
                 Tile::new(Color::Black, 1).unwrap(),
             ]));
-            let solution = hand.take_turn(board, &draw_pile);
+            let solution = hand.take_turn(board, &draw_pile, None);
             assert_eq!(solution.plays.len(), 2);
             assert_eq!(solution.plays[0].tiles.len(), 3);
             assert_eq!(solution.plays[1].tiles.len(), 3);
@@ -114,7 +114,7 @@ mod tests {
                 Tile::new(Color::Red, 1).unwrap(),
                 Tile::new(Color::Black, 1).unwrap(),
             ]));
-            let solution = hand.take_turn(board, &draw_pile);
+            let solution = hand.take_turn(board, &draw_pile, None);
             assert_eq!(solution.plays.len(), 1);
             assert_eq!(solution.plays[0].tiles.len(), 3);
         }
