@@ -1,0 +1,13 @@
+# before
+Blue1 Red1 Yellow1 Black1
+Yellow1 Yellow2 Yellow3 Yellow4 Yellow5
+Blue9 Red9 Yellow9 Black9
+Blue11 Red11 Yellow11 Black11
+# hand
+Blue10 Blue12
+# after
+Red11 Yellow11 Black11
+Red9 Yellow9 Black9
+Blue1 Red1 Yellow1 Black1
+Yellow1 Yellow2 Yellow3 Yellow4 Yellow5
+Blue9 Blue10 Blue11 Blue12
